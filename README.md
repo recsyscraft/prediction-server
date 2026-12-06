@@ -48,7 +48,7 @@ ctest --test-dir build-core --output-on-failure
 
 支持 LightGBM `version=v4`、单输出 binary sigmoid、数值 split、常量叶子、多棵树。正确处理 NaN / zero-as-missing、default-left 和 sigmoid 参数；叶子值已包含 shrinkage 与初始分，不再乘 learning rate。分类 split、linear tree、随机森林平均输出和其他 objective 明确拒绝。缺失用 FP32 NaN 表示，Inf 拒绝；不在服务里添加与训练不一致的归一化、填充或裁剪规则。
 
-配置见 `config/models.json`：模型路径相对于 manifest 所在目录解析，每个名称必须恰有一个 default，可并存多个版本。显式版本不存在返回 NOT_FOUND，不自动回退。所有模型加载、校验、预热成功后才开放端口并提供 gRPC 标准 Health 服务。第一期 registry 为启动时不可变快照，**尚未实现热更新或远程 Model Registry**。
+配置见 `config/models.json`：模型路径相对于 manifest 所在目录解析，每个名称必须恰有一个 default，可并存多个版本。每个版本可在清单中用 `output_name` 指定单个二分类概率字段，缺省为 `high_rating_probability`。显式版本不存在返回 NOT_FOUND，不自动回退。所有模型加载、校验、预热成功后才开放端口并提供 gRPC 标准 Health 服务。第一期 registry 为启动时不可变快照，**尚未实现热更新或远程 Model Registry**。
 
 ## 项目结构
 

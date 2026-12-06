@@ -47,7 +47,9 @@ grpc::Status PredictionRpcService::GetModelMetadata(grpc::ServerContext* ctx,
         out->add_feature_names(name);
     }
 
-    out->add_output_names("high_rating_probability");
+    for (const auto& name : model->output_names) {
+        out->add_output_names(name);
+    }
     out->set_max_batch_size(kMaxBatch);
 
     return grpc::Status::OK;
@@ -117,7 +119,8 @@ grpc::Status PredictionRpcService::Predict(grpc::ServerContext* ctx, const api::
             return status;
         }
 
-        if (result.names.empty() || result.values.size() != batch.rows * result.names.size()) {
+        if (result.names != model->output_names ||
+            result.values.size() != batch.rows * result.names.size()) {
             throw std::runtime_error("backend output shape mismatch");
         }
 

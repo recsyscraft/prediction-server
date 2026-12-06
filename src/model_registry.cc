@@ -16,7 +16,7 @@ ModelRegistry::ModelRegistry(const std::filesystem::path& manifest) {
 
     input >> config;
     for (const auto& entry : config.at("models")) {
-        Model m{entry.at("name"), entry.at("version"), entry.at("backend"), nullptr};
+        Model m{entry.at("name"), entry.at("version"), entry.at("backend"), nullptr, {}};
 
         if (m.name.empty() || m.version.empty()) {
             throw std::runtime_error("empty model identity");
@@ -27,7 +27,9 @@ ModelRegistry::ModelRegistry(const std::filesystem::path& manifest) {
         }
 
         const auto base = manifest.parent_path();
-        m.engine = prediction::LoadGbdt((base / entry.at("artifact").get<std::string>()).string());
+        m.engine = prediction::LoadGbdt(
+            (base / entry.at("artifact").get<std::string>()).string(),
+            entry.value("output_name", std::string(kDefaultGbdtOutputName)));
         std::ifstream schema_file(base / entry.at("schema").get<std::string>());
         nlohmann::json schema;
         schema_file >> schema;
@@ -41,10 +43,12 @@ ModelRegistry::ModelRegistry(const std::filesystem::path& manifest) {
         // Warm up before publication and before opening the listening socket.
         auto cols = m.engine->feature_names().size();
         auto output = m.engine->Predict({1, cols, std::vector<float>(cols, 0)});
-        if (output.names != std::vector<std::string>{"high_rating_probability"} ||
+        if (output.names.size() != 1 ||
             output.values.size() != 1 || !std::isfinite(output.values[0])) {
             throw std::runtime_error("warmup failed");
         }
+
+        m.output_names = std::move(output.names);
 
         if (!models_.emplace(std::make_pair(m.name, m.version), m).second) {
             throw std::runtime_error("duplicate model version");

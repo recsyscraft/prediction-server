@@ -13,6 +13,7 @@ namespace prediction {
 struct Model {
     std::string name, version, backend;
     std::shared_ptr<const InferenceBackend> engine;
+    std::vector<std::string> output_names;
 };
 
 class ModelRegistry {

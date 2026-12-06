@@ -23,7 +23,9 @@ class InferenceBackend {
     // Implementations must permit concurrent const calls; output is row-major.
     virtual Output Predict(const Batch& batch) const = 0;
 };
-std::shared_ptr<const InferenceBackend> LoadGbdt(const std::string& path);
+inline constexpr char kDefaultGbdtOutputName[] = "high_rating_probability";
+std::shared_ptr<const InferenceBackend> LoadGbdt(
+    const std::string& path, const std::string& output_name = kDefaultGbdtOutputName);
 // Future ONNX backend implements this contract for dense inputs; sequence/ID
 // tensors will require a versioned typed-input extension, rather than encoding
 // IDs as float.

@@ -47,10 +47,20 @@ int main(int argc, char** argv) {
         return 1;
     }
     if (response.predictions_size() != 1 || response.feature_log_size() != 1 ||
-        response.model_version() != "v1") {
+        response.model_name() != metadata.name() ||
+        response.model_version() != metadata.version() || metadata.output_names_size() != 1) {
         return 2;
     }
-    const double score = response.predictions(0).predictions().at("high_rating_probability");
+    const auto& output_name = metadata.output_names(0);
+    const auto& scores = response.predictions(0).predictions();
+    const auto score_entry = scores.find(output_name);
+    const auto& raw_scores = response.feature_log(0).raw_predictions();
+    const auto raw_entry = raw_scores.find(output_name);
+    if (score_entry == scores.end() || raw_entry == raw_scores.end() ||
+        raw_entry->second != score_entry->second) {
+        return 2;
+    }
+    const double score = score_entry->second;
     if (!std::isfinite(score) || score < 0 || score > 1) {
         return 2;
     }

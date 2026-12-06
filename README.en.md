@@ -48,7 +48,7 @@ Input has **32 features**, ordered by `feature_names.json` and the model header.
 
 Supported models use LightGBM `version=v4`, a single binary sigmoid output, numerical splits, constant leaves, and multiple trees. The backend handles NaN, zero-as-missing, default-left, and sigmoid parameters. Leaf values already include shrinkage and the initial score. Categorical splits, linear trees, random-forest averaging, and other objectives are explicitly rejected. Missing values use FP32 NaN; Inf is rejected. The service does not add normalization, imputation, or clipping absent from training.
 
-See `config/models.json`. Artifact paths resolve relative to the manifest directory. Each model name must have exactly one default version; multiple versions may coexist. An unavailable explicit version returns NOT_FOUND without fallback. All models load, validate, and warm up before the port opens and the standard gRPC Health service becomes available. The registry is an immutable startup snapshot; hot reload and a remote Model Registry are not implemented.
+See `config/models.json`. Artifact paths resolve relative to the manifest directory. Each model name must have exactly one default version; multiple versions may coexist. Set the optional per-version `output_name` for the binary probability field. It defaults to `high_rating_probability`. An unavailable explicit version returns NOT_FOUND without fallback. All models load, validate, and warm up before the port opens and the standard gRPC Health service becomes available. The registry is an immutable startup snapshot; hot reload and a remote Model Registry are not implemented.
 
 ## Layout
 

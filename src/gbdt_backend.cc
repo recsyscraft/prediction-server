@@ -17,7 +17,11 @@ using gbdt::Tree;
 
 class GbdtBackend final : public InferenceBackend {
    public:
-    explicit GbdtBackend(const std::string& path) {
+    GbdtBackend(const std::string& path, const std::string& output_name)
+        : output_name_(output_name) {
+        if (output_name_.find_first_not_of(" \t\r\n") == std::string::npos) {
+            throw std::invalid_argument("empty GBDT output name");
+        }
         std::ifstream input(path);
         if (!input) {
             throw std::runtime_error("cannot open model: " + path);
@@ -110,7 +114,7 @@ class GbdtBackend final : public InferenceBackend {
             }
         }
 
-        Output out{{"high_rating_probability"}, {}};
+        Output out{{output_name_}, {}};
         out.values.reserve(batch.rows);
         for (std::size_t r = 0; r < batch.rows; ++r) {
             double margin = 0;
@@ -125,12 +129,14 @@ class GbdtBackend final : public InferenceBackend {
     }
 
    private:
+    const std::string output_name_;
     double sigmoid_ = 1;
     std::vector<std::string> names_;
     std::vector<Tree> trees_;
 };
 }  // namespace
-std::shared_ptr<const InferenceBackend> LoadGbdt(const std::string& path) {
-    return std::make_shared<GbdtBackend>(path);
+std::shared_ptr<const InferenceBackend> LoadGbdt(const std::string& path,
+                                                const std::string& output_name) {
+    return std::make_shared<GbdtBackend>(path, output_name);
 }
 }  // namespace prediction
