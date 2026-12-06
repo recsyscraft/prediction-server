@@ -1,0 +1,12 @@
+{
+  "models": [
+    {
+      "name": "movie_gbdt",
+      "version": "v1",
+      "backend": "gbdt",
+      "default": true,
+      "artifact": "../models/movie_gbdt/v1/model.txt",
+      "schema": "../models/movie_gbdt/v1/feature_names.json"
+    }
+  ]
+}

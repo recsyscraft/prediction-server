@@ -1,0 +1,14 @@
+.git
+build*
+.idea
+.vscode
+__pycache__
+*.pyc
+.venv
+venv
+.env
+.env.*
+*.log
+
+**/._*
+**/.DS_Store

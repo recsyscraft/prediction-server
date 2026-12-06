@@ -1,0 +1,22 @@
+/build*/
+*.o
+.DS_Store
+
+# IDE and local tooling
+.idea/
+.vscode/
+compile_commands.json
+CMakeUserPresets.json
+
+# Python validation environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local credentials and logs
+.env
+.env.*
+!.env.example
+*.log
+Thumbs.db
